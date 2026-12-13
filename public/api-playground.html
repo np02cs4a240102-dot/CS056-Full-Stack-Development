@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>API Playground</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 28px 20px 48px;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 14px;
+            color: #1f2933;
+            background: #f7f9fc;
+        }
+        .wrap { max-width: 900px; margin: 0 auto; }
+        .card {
+            background: #fff;
+            border: 1px solid #e1e7ef;
+            border-radius: 8px;
+            padding: 22px 24px;
+        }
+        h1 { margin: 0 0 4px; font-size: 22px; }
+        .sub { margin: 0 0 20px; color: #616e7c; font-size: 13px; }
+        .row { display: flex; gap: 8px; margin-bottom: 12px; }
+        select, input, textarea, button {
+            font: inherit;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            padding: 8px 10px;
+            background: #fff;
+        }
+        select { width: 110px; }
+        input { flex: 1; }
+        textarea { width: 100%; min-height: 150px; font-family: Consolas, "Courier New", monospace; font-size: 13px; }
+        button {
+            border: 0;
+            background: #1d4ed8;
+            color: #fff;
+            font-weight: 600;
+            padding: 9px 18px;
+            cursor: pointer;
+        }
+        button:hover { background: #1e40af; }
+        label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: #3e4c59; }
+        pre {
+            margin: 0;
+            padding: 14px;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 6px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12.5px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 60px;
+        }
+        .status {
+            display: inline-block;
+            margin-bottom: 8px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 12px;
+            background: #e2e8f0;
+            color: #334155;
+        }
+        .status.ok { background: #def7ec; color: #03543f; }
+        .status.bad { background: #fde2e2; color: #9b1c1c; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h1>API Playground</h1>
+            <p class="sub">Small helper page I used to send requests to the workshop API without leaving the browser.</p>
+
+            <div class="row">
+                <select id="method">
+                    <option>GET</option>
+                    <option>POST</option>
+                    <option>PUT</option>
+                    <option>DELETE</option>
+                </select>
+                <input id="url" value="/api/students">
+                <button id="send">Send</button>
+            </div>
+
+            <label for="body">Request body (JSON)</label>
+            <textarea id="body" placeholder='{ "name": "..." }'></textarea>
+
+            <label>Response</label>
+            <div><span id="status" class="status">not sent yet</span></div>
+            <pre id="out">Send a request to see the status code and the JSON response here.</pre>
+        </div>
+    </div>
+
+    <script>
+        const method = document.getElementById('method');
+        const url = document.getElementById('url');
+        const body = document.getElementById('body');
+        const out = document.getElementById('out');
+        const status = document.getElementById('status');
+
+        document.getElementById('send').addEventListener('click', async () => {
+            status.textContent = 'sending...';
+            status.className = 'status';
+
+            const options = {
+                method: method.value,
+                headers: { 'Accept': 'application/json' },
+            };
+
+            if (method.value !== 'GET' && body.value.trim() !== '') {
+                options.headers['Content-Type'] = 'application/json';
+                options.body = body.value;
+            }
+
+            try {
+                const response = await fetch(url.value, options);
+                const text = await response.text();
+
+                status.textContent = response.status + ' ' + response.statusText;
+                status.className = 'status ' + (response.ok ? 'ok' : 'bad');
+
+                if (text === '') {
+                    out.textContent = '(empty body)';
+                } else {
+                    try {
+                        out.textContent = JSON.stringify(JSON.parse(text), null, 2);
+                    } catch (e) {
+                        out.textContent = text;
+                    }
+                }
+            } catch (error) {
+                status.textContent = 'request failed';
+                status.className = 'status bad';
+                out.textContent = String(error);
+            }
+        });
+    </script>
+</body>
+</html>
