@@ -1,58 +1,103 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 6CS056 - Training Institute Application
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A small training institute management system built with Laravel for the 6CS056 workshops.
+It started as plain CRUD behind closures, was refactored into MVC, given a REST API and finally
+secured with authentication, registration and role based authorization.
 
-## About Laravel
+Each workshop is kept on its own branch so the work can be followed step by step.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Branch | Workshop | What is on it |
+| --- | --- | --- |
+| `main` | - | Starting point and documentation |
+| `Workshop1` | Student and course CRUD | MySQL tables, models, closure routes, validation, Blade views |
+| `Workshop2` | Refactoring to MVC | Controllers, resource routes, route model binding, form requests, layout |
+| `Workshop3` | REST API | Sanctum scaffolding, API controllers, resources, JSON endpoints |
+| `Workshop4` | Authentication and authorization | Register, login, logout, roles, course ownership, `manage-course` Gate |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Branches follow the briefs: `Workshop3` continues from `Workshop2`, and `Workshop4` also starts
+from `Workshop2` so the API and the login work are independent extensions.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requirements
 
-## Learning Laravel
+- PHP 8.2 or newer with the usual Laravel extensions
+- Composer
+- MySQL 8
+- Node.js and npm (only needed if you want to build the Vite assets)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Running a branch locally
 
 ```bash
-composer require laravel/boost --dev
+git clone <repository-url>
+cd 6CS056-Workshop
+git switch Workshop4          # or Workshop1 / Workshop2 / Workshop3
 
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Create an empty database, put its name and credentials in `.env`, then:
 
-## Contributing
+```bash
+php artisan migrate
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The application is then available at `http://127.0.0.1:8000`.
 
-## Code of Conduct
+`Workshop4` also seeds the demo administrator, so use `php artisan migrate --seed` on that branch.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Accounts (Workshop 4)
 
-## Security Vulnerabilities
+| Account | Email | Password | Role |
+| --- | --- | --- | --- |
+| Administrator | admin@example.com | Admin@123 | admin |
+| Normal user | register your own account | - | user |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Normal users only see and manage the courses they created. The administrator sees and can edit
+every course. Students are shared between all logged in users.
 
-## License
+## API (Workshop 3)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/students` | List students |
+| POST | `/api/students` | Create a student |
+| GET | `/api/students/{id}` | Show one student |
+| PUT | `/api/students/{id}` | Update a student |
+| DELETE | `/api/students/{id}` | Delete a student |
+
+The same five endpoints exist for `/api/courses`. Send `Accept: application/json` with every
+request so validation failures come back as `422` JSON instead of a redirect.
+
+`/api-playground.html` is a small page that was used to send requests to the API during
+development. It is still there because it is a quick way to try the endpoints in a browser.
+
+## Project layout
+
+```
+app/Http/Controllers          Web controllers (and Api/ for Workshop 3)
+app/Http/Requests             Form requests per resource
+app/Http/Resources            JSON resources (Workshop 3)
+app/Models                    Student, Course and User
+database/migrations           Students, courses, users, role, course owner
+resources/views               Blade views, layout and partials (Workshop 2 onwards)
+routes/web.php                Web routes
+routes/api.php                API routes (Workshop 3)
+public/css/app.css            Stylesheet
+docs/workshop-briefs          The four workshop briefs
+docs/reports                  Written reports and screenshots
+```
+
+## Reports
+
+The written reports for the four workshops are in `docs/reports`, together with the screenshots
+used in them. Each report explains what was built, how it was tested and what went wrong along
+the way.
+
+## Notes
+
+- `.env` and `vendor/` are not committed. Copy `.env.example` and run `composer install`.
+- Course fees are stored as `DECIMAL(8,2)` and are displayed with two decimal places.
+- A course always belongs to the user who created it; `user_id` is set from the session, never
+  from the form.
