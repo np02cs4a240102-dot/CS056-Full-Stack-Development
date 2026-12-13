@@ -274,3 +274,23 @@ dl.details dd {
     color: #616e7c;
     font-size: 14px;
 }
+.topnav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e1e7ef;
+}
+
+.topnav .brand {
+    font-weight: 700;
+    font-size: 16px;
+    color: #1f2933;
+}
+
+.topnav .links a {
+    margin-left: 18px;
+    font-size: 14px;
+}
