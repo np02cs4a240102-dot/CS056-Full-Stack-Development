@@ -295,7 +295,8 @@ dl.details dd {
     font-size: 14px;
 }
 .who {
-    margin-left: 16px;
+    margin-left: 18px;
+    margin-right: 14px;
     font-size: 14px;
     color: #3e4c59;
 }
