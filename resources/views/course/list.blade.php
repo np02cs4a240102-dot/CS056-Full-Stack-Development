@@ -7,7 +7,13 @@
         <h1>Courses</h1>
         <a href="{{ route('courses.create') }}">+ Add course</a>
     </div>
-    <p class="subtitle">Every course the institute currently offers.</p>
+    <p class="subtitle">
+        @if(auth()->user()->role === 'admin')
+            Every course in the institute.
+        @else
+            The courses you created.
+        @endif
+    </p>
 
     <table>
         <thead>
@@ -18,6 +24,7 @@
                 <th>Fee</th>
                 <th>Difficulty</th>
                 <th>Status</th>
+                <th>Owner</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -38,6 +45,7 @@
                             <span class="badge off">Inactive</span>
                         @endif
                     </td>
+                    <td>{{ $course->user?->name ?? '—' }}</td>
                     <td class="actions">
                         <a href="{{ route('courses.show', $course) }}">View</a>
                         <a href="{{ route('courses.edit', $course) }}">Edit</a>
@@ -51,7 +59,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="muted">No courses found. Add the first one to get started.</td>
+                    <td colspan="8" class="muted">No courses found. Add the first one to get started.</td>
                 </tr>
             @endforelse
         </tbody>
