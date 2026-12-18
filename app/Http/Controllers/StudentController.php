@@ -5,16 +5,67 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
 use App\Models\Student;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class StudentController extends Controller
 {
     /**
-     * Show the list of students.
+     * The number of students shown per page on the list page.
+     */
+    private const PER_PAGE = 5;
+
+    /**
+     * Show the student list page.
+     *
+     * The page itself does not load any students; JavaScript asks for them
+     * from data() once the page is open.
      */
     public function index()
     {
-        return view('student.list', [
-            'students' => Student::latest()->get(),
+        return view('student.list');
+    }
+
+    /**
+     * Return one page of students as JSON, optionally filtered by a search term.
+     */
+    public function data(Request $request): JsonResponse
+    {
+        $search = trim((string) $request->query('search', ''));
+        $page = max(1, (int) $request->query('page', 1));
+
+        $query = Student::query();
+
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%')
+                    ->orWhere('phone', 'like', '%' . $search . '%');
+            });
+        }
+
+        $total = (clone $query)->count();
+        $lastPage = max(1, (int) ceil($total / self::PER_PAGE));
+        $page = min($page, $lastPage);
+
+        $students = $query
+            ->latest()
+            ->skip(($page - 1) * self::PER_PAGE)
+            ->take(self::PER_PAGE)
+            ->get();
+
+        return response()->json([
+            'students' => $students->map(fn (Student $student) => [
+                'id' => $student->id,
+                'name' => $student->name,
+                'email' => $student->email,
+                'phone' => $student->phone,
+                'date_of_birth' => $student->date_of_birth?->format('d M Y'),
+            ])->values(),
+            'current_page' => $page,
+            'last_page' => $lastPage,
+            'total' => $total,
+            'per_page' => self::PER_PAGE,
         ]);
     }
 

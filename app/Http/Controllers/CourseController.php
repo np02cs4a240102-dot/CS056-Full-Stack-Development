@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -23,6 +24,41 @@ class CourseController extends Controller
 
         return view('course.list', [
             'courses' => $courses,
+        ]);
+    }
+
+    /**
+     * Search the courses the current user is allowed to see.
+     *
+     * This is the endpoint the course page calls with fetch while the user types.
+     */
+    public function search(Request $request): JsonResponse
+    {
+        $term = trim((string) $request->query('search', ''));
+        $user = $request->user();
+
+        // Same rule as index(): an admin searches everything, a normal user
+        // searches only the courses they own.
+        $query = $user->role === 'admin'
+            ? Course::with('user')
+            : $user->courses();
+
+        if ($term !== '') {
+            $query->where('name', 'like', '%' . $term . '%');
+        }
+
+        $courses = $query->latest()->get();
+
+        return response()->json([
+            'courses' => $courses->map(fn (Course $course) => [
+                'id' => $course->id,
+                'name' => $course->name,
+                'duration' => $course->duration,
+                'fee' => $course->fee,
+                'difficulty' => $course->difficulty,
+                'is_active' => (bool) $course->is_active,
+                'owner' => $course->user?->name,
+            ])->values(),
         ]);
     }
 
